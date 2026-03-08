@@ -1,43 +1,68 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 function Cart({ cartItems }) {
-  // Total calculate karne ka logic
+  // 1. Address aur Name ke liye state
+  const [userData, setUserData] = useState({
+    name: '',
+    address: '',
+    phone: ''
+  });
+
   const total = cartItems.reduce((acc, item) => acc + item.price, 0);
 
   const sendWhatsAppOrder = () => {
-    const phoneNumber = "6352934558"; // Yahan vendor ka number dalo
-    let message = "Naya Order Aaya Hai! ✨%0A%0A";
+    // Validation: Agar address khali hai toh rok do
+    if (!userData.name || !userData.address) {
+      alert("Bhai, naam aur address toh dalo!");
+      return;
+    }
+
+    const phoneNumber = "6352934558"; // Vendor ka number
+    let message = `*Naya Order Aaya Hai!* 🥦%0A%0A`;
+    message += `*Customer:* ${userData.name}%0A`;
+    message += `*Address:* ${userData.address}%0A`;
+    message += `*Phone:* ${userData.phone}%0A%0A`;
     
+    message += `*Items:*%0A`;
     cartItems.forEach((item, index) => {
-      message += `${index + 1}. ${item.name} - ₹${item.price}%0A`;
+      message += `- ${item.name} (₹${item.price})%0A`;
     });
     
-    message += `%0A*Total Bill: ₹${total}*%0A%0ALocation: Kaliyabid, Bhavnagar`;
+    message += `%0A*Total Bill: ₹${total}*`;
     
-    // WhatsApp API Link
     window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
   };
 
   return (
     <div className="container">
-      <h2>Aapka Bag 🛒</h2>
-      {cartItems.length === 0 ? (
-        <p>Bag khali hai, kuch taaza sabziyan jodiye!</p>
-      ) : (
-        <div className="cart-list">
-          {cartItems.map((item, index) => (
-            <div key={index} className="cart-item">
-              <span>{item.name}</span>
-              <span>₹{item.price}</span>
-            </div>
-          ))}
-          <hr />
-          <h3>Total: ₹{total}</h3>
-          <button onClick={sendWhatsAppOrder} className="checkout-btn">
-            Order on WhatsApp ✅
-          </button>
-        </div>
-      )}
+      <h2>Aapka Order 🛒</h2>
+      
+      {/* 2. Address Form Section */}
+      <div className="address-form">
+        <h3>Delivery Details</h3>
+        <input 
+          type="text" 
+          placeholder="Aapka Naam" 
+          onChange={(e) => setUserData({...userData, name: e.target.value})} 
+        />
+        <textarea 
+          placeholder="Pura Address (e.g. Plot No, Kaliyabid)" 
+          onChange={(e) => setUserData({...userData, address: e.target.value})}
+        />
+        <input 
+          type="text" 
+          placeholder="Mobile Number" 
+          onChange={(e) => setUserData({...userData, phone: e.target.value})} 
+        />
+      </div>
+
+      {/* Cart Items List */}
+      <div className="cart-list">
+        {/* ... purana cart mapping code ... */}
+        <button onClick={sendWhatsAppOrder} className="checkout-btn">
+          Order on WhatsApp ✅
+        </button>
+      </div>
     </div>
   );
 }
